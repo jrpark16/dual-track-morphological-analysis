@@ -36,6 +36,10 @@ The processed outputs of steps 1-5 are released in `derived/` (see *Data availab
 below), so that the results can be inspected without re-running the pipeline or
 obtaining the raw inputs.
 
+The processed outputs of steps 1-5 are released in `derived/` (see *Data availability*
+below), so that the results can be inspected without re-running the pipeline or
+obtaining the raw inputs.
+
 Scripts are numbered in execution order and communicate through CSV files in
 `output/` (not versioned; the released subset is in `derived/`). The same scripts are provided as Jupyter notebooks in `notebooks/`.
 
