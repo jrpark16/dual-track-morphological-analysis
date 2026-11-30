@@ -36,10 +36,6 @@ The processed outputs of steps 1-5 are released in `derived/` (see *Data availab
 below), so that the results can be inspected without re-running the pipeline or
 obtaining the raw inputs.
 
-The processed outputs of steps 1-5 are released in `derived/` (see *Data availability*
-below), so that the results can be inspected without re-running the pipeline or
-obtaining the raw inputs.
-
 Scripts are numbered in execution order and communicate through CSV files in
 `output/` (not versioned; the released subset is in `derived/`). The same scripts are provided as Jupyter notebooks in `notebooks/`.
 
@@ -78,7 +74,8 @@ Raw inputs cannot be redistributed and are therefore **not** included (see
   corpus are given in the manuscript (Section 3.1) and implemented in
   `01_preprocess_patents.py`.
 - **YouTube comment texts** (Track B) are subject to platform terms and are replaced
-  in `derived/` by a SHA-256 fingerprint of each cleaned comment. The four video
+  in `derived/` by a SHA-256 fingerprint of each cleaned comment; no commenter
+  identifiers were collected and no engagement counts are released. The four video
   identifiers and the collection procedure are documented in the manuscript and in
   `00_collect_ameca.py`; the preprocessing is implemented in `02_preprocess_youtube.py`.
 
