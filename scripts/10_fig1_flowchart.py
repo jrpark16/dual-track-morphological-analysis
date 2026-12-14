@@ -1,180 +1,169 @@
 # -*- coding: utf-8 -*-
-"""Figure 1: standard flowchart of the dual-track framework with
-decision points, feedback paths and iterative steps (Reviewer 3, comment 2)."""
-import sys, io
+"""Figure 1: flowchart of the dual-track framework (clean orthogonal layout)."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Polygon, FancyArrowPatch, Rectangle
-
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+from matplotlib.patches import FancyBboxPatch, Polygon
 import os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "output", "figures", "Figure1.png")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-plt.rcParams.update({"font.family": "Arial", "figure.dpi": 300,
-                     "savefig.dpi": 300, "savefig.bbox": "tight"})
+plt.rcParams.update({"font.family": "Arial", "savefig.dpi": 300, "savefig.bbox": "tight"})
+COL = {"A": ("#e3edf8", "#2563a8"), "B": ("#f9e6e7", "#c0394b"), "M": ("#fdf4dc", "#b8901c"),
+       "L": ("#ebebf6", "#5b5b9e"), "E": ("#e4f1e7", "#2f7d5e"), "G": ("#f2f2f2", "#666666"),
+       "D": ("#fff9ea", "#b7791f")}
+INK, FS, LH = "#3a3a3a", 8.2, 0.2
+W, H = 10.6, 16.2
+fig, ax = plt.subplots(figsize=(W, H)); ax.set_xlim(0, W); ax.set_ylim(-0.35, H); ax.axis("off")
+XA, XB, XC, BW = 2.5, 5.62, 8.72, 2.7
+XM = (XA + XB) / 2
+S = {}                                       # shape registry: name -> (cx, cy, w, h, kind)
 
-C_A, C_B, C_M, C_L, C_E = "#dce8f5", "#f7e2e2", "#fdf3d8", "#e8e8f5", "#e2efe4"
-E_A, E_B, E_M, E_L, E_E = "#2563a8", "#c0394b", "#c9a227", "#5b5b9e", "#2f7d5e"
-C_D, E_D = "#fff8e6", "#b7791f"
-GREY = "#444444"
-FS = 7.9
-LH = 0.265
+def text(cx, cy, lines, bold_first=False, fs=FS):
+    y0 = cy + (len(lines) - 1) * LH / 2
+    for i, s in enumerate(lines):
+        ax.text(cx, y0 - i * LH, s, ha="center", va="center", fontsize=fs, zorder=6,
+                fontweight="bold" if bold_first and i == 0 else "normal")
 
-fig, ax = plt.subplots(figsize=(10.6, 13.0))
-ax.set_xlim(0, 10.6); ax.set_ylim(0, 13.0); ax.axis("off")
+def box(name, cx, cy, lines, c, w=BW, kind="proc", bold_first=False):
+    h = len(lines) * LH + (0.3 if kind != "dec" else 0.55)
+    fc, ec = COL[c]
+    if kind == "proc":
+        ax.add_patch(FancyBboxPatch((cx - w/2, cy - h/2), w, h, boxstyle="round,pad=0,rounding_size=0.08",
+                                    fc=fc, ec=ec, lw=1.3, zorder=4))
+    elif kind == "term":
+        ax.add_patch(FancyBboxPatch((cx - w/2, cy - h/2), w, h, boxstyle=f"round,pad=0,rounding_size={h/2}",
+                                    fc=fc, ec=ec, lw=1.3, zorder=4))
+    elif kind == "data":
+        k = 0.14
+        ax.add_patch(Polygon([(cx - w/2 + k, cy + h/2), (cx + w/2 + k, cy + h/2), (cx + w/2 - k, cy - h/2),
+                              (cx - w/2 - k, cy - h/2)], fc=fc, ec=ec, lw=1.3, zorder=4))
+    elif kind == "dec":
+        fc, ec = COL["D"]
+        ax.add_patch(Polygon([(cx, cy + h/2), (cx + w/2, cy), (cx, cy - h/2), (cx - w/2, cy)],
+                             fc=fc, ec=ec, lw=1.3, zorder=4))
+    text(cx, cy, lines, bold_first)
+    S[name] = (cx, cy, w, h, kind)
 
+def P(name, side):                            # attachment point on a shape
+    cx, cy, w, h, kind = S[name]
+    return {"t": (cx, cy + h/2), "b": (cx, cy - h/2), "l": (cx - w/2 + (0.07 if kind == "data" else 0), cy),
+            "r": (cx + w/2 - (0.07 if kind == "data" else 0), cy)}[side]
 
-def _lines(cx, cy, lines, bold_first, fs=FS):
-    n = len(lines)
-    y0 = cy + (n - 1) * LH / 2
-    for i, ln in enumerate(lines):
-        ax.text(cx, y0 - i * LH, ln, ha="center", va="center", fontsize=fs,
-                fontweight="bold" if (i == 0 and bold_first) else "normal", zorder=5)
+def path(pts, dashed=False, head=True, lab=None, lab_at=0, lab_off=(0.0, 0.13), rot=0):
+    ls = (0, (4, 2.5)) if dashed else "-"
+    xs, ys = zip(*pts)
+    ax.plot(xs, ys, color=INK, lw=1.15, ls=ls, zorder=3, solid_joinstyle="miter")
+    if head:
+        (x0, y0), (x1, y1) = pts[-2], pts[-1]
+        ax.annotate("", xy=(x1, y1), xytext=(x1 - (x1 - x0) * 1e-3, y1 - (y1 - y0) * 1e-3),
+                    arrowprops=dict(arrowstyle="-|>,head_length=0.55,head_width=0.28", color=INK, lw=0, shrinkA=0, shrinkB=0),
+                    zorder=5)
+    if lab:
+        (x0, y0), (x1, y1) = pts[lab_at], pts[lab_at + 1]
+        ax.text((x0 + x1) / 2 + lab_off[0], (y0 + y1) / 2 + lab_off[1], lab, fontsize=FS - 0.8, color=INK,
+                ha="center", va="center", rotation=rot, zorder=7, style="italic",
+                bbox=dict(fc="white", ec="none", pad=0.6))
 
+def stage(top, bot, title):
+    ax.add_patch(FancyBboxPatch((0.12, bot), W - 0.24, top - bot, boxstyle="round,pad=0,rounding_size=0.12",
+                                fc="#fbfbfb", ec="#c8c8c8", lw=0.9, zorder=1))
+    ax.add_patch(FancyBboxPatch((0.12, bot), 0.62, top - bot, boxstyle="round,pad=0,rounding_size=0.12",
+                                fc="#e9ecef", ec="#c8c8c8", lw=0.9, zorder=1))
+    num, sub = title.split("   ", 1)
+    ax.text(0.33, (top + bot) / 2, num, rotation=90, fontsize=FS + 1.4, fontweight="bold", ha="center", va="center", color="#222", zorder=2)
+    ax.text(0.57, (top + bot) / 2, sub, rotation=90, fontsize=FS - 0.3, ha="center", va="center", color="#333", zorder=2)
 
-def process(cx, cy, w, h, lines, fc, ec, bold_first=False):
-    ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h, boxstyle="round,pad=0.03",
-                                fc=fc, ec=ec, lw=1.3, zorder=4))
-    _lines(cx, cy, lines, bold_first)
+# ---------------- Stage 1
+stage(16.1, 11.35, "Stage 1   Data collection and preprocessing")
+box("start", XM, 15.5, ["Start"], "G", w=1.5, kind="term")
+box("dA", XA, 14.4, ["Track A: patents", "WINTELIPS query, 2020-2024", "2,638 records"], "A", kind="data", bold_first=True)
+box("dB", XB, 14.4, ["Track B: comments", "4 official demo videos (YouTube", "Data API v3), 3,484 comments"], "B", kind="data", bold_first=True)
+box("d1", XM, 13.05, ["Sources and collection", "window verified?"], "D", w=2.6, kind="dec")
+box("fA", XA, 11.0 + 0.95 - 0.08, ["Screening: period, design rights,", "family dedup, relevance", "→ 824 valid patents"], "A")
+box("fB", XB, 11.0 + 0.95 - 0.08, ["Cleaning, English only, spam", "removal → 2,775 comments;", "VADER sentiment (eq. 1)"], "B")
+yb = P("start", "b")[1] - 0.22
+path([P("start", "b"), (XM, yb)], head=False)
+path([(XM, yb), (XA, yb), P("dA", "t")]); path([(XM, yb), (XB, yb), P("dB", "t")])
+yj = P("d1", "t")[1] + 0.2
+path([P("dA", "b"), (XA, yj), (XM, yj)], head=False); path([P("dB", "b"), (XB, yj), (XM, yj)], head=False)
+path([(XM, yj), P("d1", "t")])
+path([P("d1", "l"), (XA, P("d1", "l")[1]), P("fA", "t")], lab="yes", lab_at=0)
+path([P("d1", "r"), (XB, P("d1", "r")[1]), P("fB", "t")], lab="yes", lab_at=0)
+path([P("d1", "r"), (XC - 0.6, P("d1", "r")[1]), (XC - 0.6, 15.5), P("start", "r")], dashed=True,
+     lab="no: re-collect / re-export", lab_at=2, lab_off=(0, 0.14))
 
+# ---------------- Stage 2
+stage(11.2, 6.55, "Stage 2   Dimension derivation (per track)")
+r1, r2, r3, r4 = 10.35, 9.15, 8.0, 7.05
+box("eA", XA, r1, ["Embed (MiniLM) → UMAP (5-d)", "→ K-means for each candidate K", "→ c-TF-IDF terms (eq. 2)"], "A")
+box("eB", XB, r1, ["Embed (MiniLM) → UMAP (5-d)", "→ K-means for each candidate K", "→ c-TF-IDF terms (eq. 2)"], "B")
+path([P("fA", "b"), P("eA", "t")]); path([P("fB", "b"), P("eB", "t")])
+box("npmi", XM, r2, ["NPMI coherence per K, per track", "(eqs. 3, 4); K* = argmax"], "M", w=3.0)
+yj = P("npmi", "t")[1] + 0.2
+path([P("eA", "b"), (XA, yj), (XM, yj)], head=False); path([P("eB", "b"), (XB, yj), (XM, yj)], head=False)
+path([(XM, yj), P("npmi", "t")])
+box("d2", XC, r2, ["Maximum inside the", "scanned range?"], "D", w=2.5, kind="dec")
+path([P("npmi", "r"), P("d2", "l")])
+path([P("d2", "r"), (10.3, r2), (10.3, r1), P("eB", "r")], dashed=True, lab="no: widen K range", lab_at=2, lab_off=(0, 0.14))
+box("fit", XC, r3, ["Final model at K*", "(A: K* = 14; B: K* = 15)"], "M")
+path([P("d2", "b"), P("fit", "t")], lab="yes", lab_off=(0.25, 0))
+box("map", XB, r3, ["Theory-guided topic → dimension", "mapping; shares (eq. 5)"], "L")
+path([P("fit", "l"), P("map", "r")])
+box("d3", XB, r4 - 0.05, ["Assignment", "unambiguous?"], "D", w=2.3, kind="dec")
+path([P("map", "b"), P("d3", "t")])
+box("insp", XA, r4 - 0.05, ["Inspect sampled documents;", "reassign and record"], "G", w=2.5)
+path([P("d3", "l"), P("insp", "r")], lab="no")
+path([P("insp", "t"), (XA, r3), P("map", "l")], dashed=True, lab="re-map", lab_at=0, lab_off=(-0.3, 0))
 
-def decision(cx, cy, w, h, lines):
-    ax.add_patch(Polygon([(cx, cy + h / 2), (cx + w / 2, cy), (cx, cy - h / 2), (cx - w / 2, cy)],
-                         closed=True, fc=C_D, ec=E_D, lw=1.3, zorder=4))
-    _lines(cx, cy, lines, False, fs=FS - 0.4)
+# ---------------- Stage 3
+stage(6.4, 3.95, "Stage 3   Morphological matrix")
+s1, s2 = 5.6, 4.6
+box("dims", XB, s1, ["9 dimensions (5 technological +", "4 experiential), shares, sentiment"], "L", kind="data", w=2.65)
+path([P("d3", "b"), P("dims", "t")], lab="yes", lab_off=(0.25, 0))
+box("attr", XC, s1, ["High c-TF-IDF terms per dimension", "→ merge synonyms → 4 attributes"], "L", w=2.75)
+path([P("dims", "r"), P("attr", "l")])
+box("d4", XC, s2, ["Attributes distinct", "and traceable?"], "D", w=2.4, kind="dec")
+path([P("attr", "b"), P("d4", "t")])
+path([P("d4", "r"), (10.3, s2), (10.3, s1), P("attr", "r")], dashed=True, lab="no", lab_at=1, lab_off=(0, 0), rot=90)
+box("mat", XB, s2, ["Dual-track matrix, 9 × 4", "4^9 combinations (eq. 6)"], "M", kind="data", bold_first=True)
+path([P("d4", "l"), P("mat", "r")], lab="yes")
 
+# ---------------- Stage 4
+stage(3.8, 0.75, "Stage 4   Generation and validation")
+t1, t2, t3 = 3.0, 2.0, 1.25
+box("prm", XB, t1, ["Condition-controlled prompts: dual-", "track / technology-push / unconstrained"], "E", w=2.75)
+path([P("mat", "b"), P("prm", "t")])
+box("gen", XC, t1, ["Turn 1: generate 9 candidates", "under the matrix constraints"], "E")
+path([P("prm", "r"), P("gen", "l")])
+box("d5", XC, t2, ["Constraints", "satisfied?"], "D", w=2.2, kind="dec")
+path([P("gen", "b"), P("d5", "t")])
+path([P("d5", "r"), (10.3, t2), (10.3, t1), P("gen", "r")], dashed=True, lab="no", lab_at=1, lab_off=(0, 0), rot=90)
+box("rank", XB, t2, ["Turn 2: self-score C1-C3 (eq. 7);", "top 3 → concept sheets"], "E")
+path([P("d5", "l"), P("rank", "r")], lab="yes")
+box("eval", XA, t2, ["9 blinded sheets → expert", "panel (N = 20); ICC, Friedman"], "E", w=2.6)
+path([P("rank", "l"), P("eval", "r")])
+box("end", XA, t3 - 0.05, ["End: screened concepts + evidence"], "G", w=2.9, kind="term")
+path([P("eval", "b"), P("end", "t")])
+path([P("eval", "l"), (0.95, t2), (0.95, s2), (XB - 1.6, s2), P("mat", "l")], dashed=True,
+     lab="revise constraints / attributes", lab_at=1, lab_off=(0, 0), rot=90)
 
-def terminal(cx, cy, w, h, text):
-    ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h,
-                                boxstyle="round,pad=0.03,rounding_size=0.25",
-                                fc="#f2f2f2", ec="#666666", lw=1.3, zorder=4))
-    ax.text(cx, cy, text, ha="center", va="center", fontsize=FS, fontweight="bold", zorder=5)
-
-
-def data(cx, cy, w, h, lines, fc, ec):
-    sk = 0.16
-    ax.add_patch(Polygon([(cx - w / 2 + sk, cy + h / 2), (cx + w / 2 + sk, cy + h / 2),
-                          (cx + w / 2 - sk, cy - h / 2), (cx - w / 2 - sk, cy - h / 2)],
-                         closed=True, fc=fc, ec=ec, lw=1.3, zorder=4))
-    _lines(cx, cy, lines, True)
-
-
-def arrow(p1, p2, ls="-", color=GREY):
-    ax.add_patch(FancyArrowPatch(p1, p2, arrowstyle="-|>", mutation_scale=11, color=color,
-                                 lw=1.1, linestyle=ls, shrinkA=0, shrinkB=0, zorder=3))
-
-
-def polyline(pts, ls="--", color=GREY, arrow_end=True):
-    for a, b in zip(pts[:-1], pts[1:]):
-        ax.plot([a[0], b[0]], [a[1], b[1]], color=color, lw=1.1, ls=ls, zorder=3,
-                solid_capstyle="round")
-    if arrow_end:
-        a, b = pts[-2], pts[-1]
-        arrow(a, b, ls=ls, color=color)
-
-
-def label(x, y, s, rot=0):
-    ax.text(x, y, s, fontsize=FS - 0.7, ha="center", va="center", rotation=rot, color=GREY,
-            bbox=dict(fc="white", ec="none", pad=1.0), zorder=6)
-
-
-def stage(y_top, y_bot, text):
-    ax.add_patch(Rectangle((0.15, y_bot), 10.3, y_top - y_bot, fc="none", ec="#bbbbbb",
-                           lw=0.8, ls=(0, (3, 3)), zorder=1))
-    ax.text(0.27, y_top - 0.12, text, fontsize=FS + 0.8, fontweight="bold", ha="left",
-            va="top", color="#333333", zorder=5)
-
-
-XA, XB, XC = 2.25, 5.3, 8.45          # three columns
-
-# ------------------------------------------------------------ Stage 1
-stage(12.85, 10.45, "Stage 1  Heterogeneous data collection and preprocessing")
-terminal(XB, 12.5, 1.6, 0.36, "Start")
-data(XA, 11.75, 2.4, 0.85, ["Track A: patents", "WINTELIPS query,", "2,638 records"], C_A, E_A)
-data(XB, 11.75, 2.4, 0.85, ["Track B: comments", "4 flagship demo videos,", "3,484 comments"], C_B, E_B)
-arrow((XB - 0.8, 12.5), (XA, 12.18)); arrow((XB, 12.32), (XB, 12.18))
-decision(XC, 11.75, 2.5, 1.0, ["Source and window", "verified? (video identity,", "application dates)"])
-arrow((XB + 1.35, 11.75), (XC - 1.25, 11.75))
-polyline([(XC, 12.25), (XC, 12.5), (XB + 0.8, 12.5)], ls="--")
-label(XC - 0.6, 12.62, "no: re-collect / re-export")
-process(XA, 10.9, 2.5, 0.7, ["Filter S1-S4: period, design", "rights, family dedup, relevance", "→ 824 valid patents"], C_A, E_A)
-process(XB, 10.9, 2.5, 0.7, ["Clean, English only, spam", "removal → 2,789 comments;", "VADER sentiment (eq. 1)"], C_B, E_B)
-polyline([(XC, 11.25), (XC, 10.9), (XB + 1.25, 10.9)], ls="-")
-label(XC + 0.3, 11.1, "yes")
-arrow((XA, 11.32), (XA, 11.25)); arrow((XB, 11.32), (XB, 11.25))
-
-# ------------------------------------------------------------ Stage 2
-stage(10.4, 6.55, "Stage 2  Dual-track dimension derivation (run independently per track)")
-process(XA, 9.7, 2.5, 0.7, ["Embed (MiniLM) → UMAP (5-d)", "→ K-means for each K in range", "→ c-TF-IDF terms (eq. 2)"], C_A, E_A)
-process(XB, 9.7, 2.5, 0.7, ["Embed (MiniLM) → UMAP (5-d)", "→ K-means for each K in range", "→ c-TF-IDF terms (eq. 2)"], C_B, E_B)
-arrow((XA, 10.55), (XA, 10.05)); arrow((XB, 10.55), (XB, 10.05))
-process(XC, 9.7, 2.5, 0.7, ["NPMI coherence for every", "candidate K (eqs. 3, 4);", "K* = argmax coherence"], C_M, E_M)
-arrow((XA + 1.25, 9.7), (XB - 1.25, 9.7)); arrow((XB + 1.25, 9.7), (XC - 1.25, 9.7))
-decision(XC, 8.75, 2.5, 0.95, ["Coherence maximum", "inside the scanned", "range?"])
-arrow((XC, 9.35), (XC, 9.23))
-polyline([(XC + 1.25, 8.75), (10.05, 8.75), (10.05, 9.7), (XC + 1.25, 9.7)], ls="--")
-label(10.05, 9.28, "no: widen range", rot=90)
-process(XC, 7.75, 2.5, 0.7, ["Fit final model at K*", "(A: K* = 14; B: K* = 15);", "assign every document"], C_M, E_M)
-arrow((XC, 8.27), (XC, 8.1)); label(XC + 0.3, 8.2, "yes")
-process(XB, 7.75, 2.9, 0.7, ["Theory-guided topic → dimension", "mapping (P-C-A; pragmatic/hedonic", "+ acceptance); shares (eq. 5)"], C_L, E_L)
-arrow((XC - 1.25, 7.75), (XB + 1.45, 7.75))
-decision(XA, 7.75, 2.4, 0.95, ["Topic assignment", "unambiguous?"])
-arrow((XB - 1.45, 7.75), (XA + 1.2, 7.75))
-process(XA, 6.9, 2.5, 0.5, ["Inspect sampled documents;", "reassign and document"], "#f2f2f2", "#666666")
-arrow((XA, 7.27), (XA, 7.15)); label(XA + 0.3, 7.22, "no")
-polyline([(XA - 1.25, 6.9), (0.5, 6.9), (0.5, 7.75), (XA - 1.2, 7.75)], ls="--")
-label(0.5, 7.33, "re-map", rot=90)
-
-# ------------------------------------------------------------ Stage 3
-stage(6.5, 4.75, "Stage 3  Integrated dual-track morphological matrix")
-data(XA + 0.15, 5.9, 3.0, 0.62, ["5 technological + 4 experiential", "dimensions with shares and sentiment"], C_L, E_L)
-polyline([(XA - 1.2, 7.75), (XA - 1.55, 7.75), (XA - 1.55, 5.9), (XA + 0.15 - 1.5, 5.9)], ls="-")
-label(XA - 1.55, 6.62, "yes", rot=90)
-process(XB + 0.5, 5.9, 2.9, 0.7, ["Extract high c-TF-IDF terms per", "dimension → merge synonyms →", "4 attributes per dimension"], C_L, E_L)
-arrow((XA + 0.15 + 1.5, 5.9), (XB + 0.5 - 1.45, 5.9))
-decision(XC + 0.1, 5.9, 2.3, 0.95, ["Attributes distinct", "and traceable to", "topics?"])
-arrow((XB + 0.5 + 1.45, 5.9), (XC + 0.1 - 1.15, 5.9))
-polyline([(XC + 0.1, 6.37), (XC + 0.1, 6.5), (XB + 0.5, 6.5), (XB + 0.5, 6.25)], ls="--")
-label(XB + 1.9, 6.5, "no: re-merge")
-data(XC + 0.1, 5.1, 2.4, 0.55, ["Dual-track matrix, 9 × 4", "4^9 combinations (eq. 6)"], C_M, E_M)
-arrow((XC + 0.1, 5.43), (XC + 0.1, 5.38)); label(XC + 0.45, 5.46, "yes")
-
-# ------------------------------------------------------------ Stage 4
-stage(4.75, 1.55, "Stage 4  LLM-based generative inference and preliminary validation")
-process(XC + 0.1, 3.98, 2.3, 0.75, ["Condition-controlled prompts:", "dual-track / technology-push /", "unconstrained (independent sessions)"], C_E, E_E)
-arrow((XC + 0.1, 4.83), (XC + 0.1, 4.36))
-process(XB + 0.35, 3.98, 2.5, 0.75, ["Turn 1: generate 9 candidates", "(all dimensions, P-C-A loop,", "acceptance constraints)"], C_E, E_E)
-arrow((XC + 0.1 - 1.15, 3.98), (XB + 0.35 + 1.25, 3.98))
-decision(XA + 0.15, 3.98, 2.6, 0.95, ["Candidate satisfies", "every constraint?"])
-arrow((XB + 0.35 - 1.25, 3.98), (XA + 0.15 + 1.3, 3.98))
-polyline([(XA + 0.15, 4.46), (XA + 0.15, 4.52), (XB + 0.35, 4.52), (XB + 0.35, 4.36)], ls="--")
-label(XB - 0.75, 4.52, "no: revise candidate")
-process(XA + 0.15, 3.05, 2.6, 0.75, ["Turn 2: self-score C1-C3 (eq. 7),", "rank; top 3 advance to", "seven-field concept sheets"], C_E, E_E)
-arrow((XA + 0.15, 3.5), (XA + 0.15, 3.43)); label(XA + 0.5, 3.47, "yes")
-data(XB + 0.5, 3.05, 2.6, 0.62, ["9 blinded concept sheets", "(3 per condition, R1-R9)"], C_E, E_E)
-arrow((XA + 0.15 + 1.3, 3.05), (XB + 0.5 - 1.45, 3.05))
-process(XC + 0.1, 3.05, 2.5, 0.75, ["Blinded expert evaluation", "(N = 20): feasibility, acceptance,", "novelty; ICC, Friedman tests"], C_E, E_E)
-arrow((XB + 0.5 + 1.45, 3.05), (XC + 0.1 - 1.25, 3.05))
-decision(XC + 0.1, 2.15, 2.5, 0.85, ["Dual-track ≥ baselines", "on feasibility?"])
-arrow((XC + 0.1, 2.67), (XC + 0.1, 2.58))
-terminal(XB + 0.5, 2.15, 3.0, 0.4, "End: screened concepts + evidence")
-arrow((XC + 0.1 - 1.25, 2.15), (XB + 0.5 + 1.5, 2.15)); label(XC - 1.2, 2.3, "yes")
-polyline([(XC + 0.1 + 1.25, 2.15), (10.1, 2.15), (10.1, 5.1), (XC + 0.1 + 1.2, 5.1)], ls="--")
-label(10.1, 3.6, "no: revise constraints / attributes", rot=90)
-
-# ------------------------------------------------------------ legend
-lx, ly = 0.35, 1.2
-ax.add_patch(FancyBboxPatch((lx, ly - 0.14), 0.5, 0.28, boxstyle="round,pad=0.02", fc="#eeeeee", ec="#666666", lw=1))
-ax.text(lx + 0.62, ly, "process", fontsize=FS - 0.4, va="center")
-ax.add_patch(Polygon([(lx + 2.0, ly + 0.17), (lx + 2.35, ly), (lx + 2.0, ly - 0.17), (lx + 1.65, ly)], fc=C_D, ec=E_D, lw=1))
-ax.text(lx + 2.47, ly, "decision", fontsize=FS - 0.4, va="center")
-ax.add_patch(Polygon([(lx + 3.75, ly + 0.14), (lx + 4.3, ly + 0.14), (lx + 4.2, ly - 0.14), (lx + 3.65, ly - 0.14)], fc="#eeeeee", ec="#666666", lw=1))
-ax.text(lx + 4.42, ly, "data / artefact", fontsize=FS - 0.4, va="center")
-ax.plot([lx + 6.0, lx + 6.6], [ly, ly], color=GREY, lw=1.1); ax.text(lx + 6.7, ly, "forward path", fontsize=FS - 0.4, va="center")
-ax.plot([lx + 8.0, lx + 8.6], [ly, ly], color=GREY, lw=1.1, ls="--"); ax.text(lx + 8.7, ly, "feedback / iteration", fontsize=FS - 0.4, va="center")
-ax.text(0.35, 0.75, "Colour code: blue = Track A (patents); red = Track B (comments); yellow = model selection and matrix; "
-        "purple = mapping and attribute derivation; green = generation and validation.",
-        fontsize=FS - 1.0, color="#555555", va="center")
-fig.savefig(OUT)
-print("saved", OUT)
+# ---------------- legend
+ly = 0.38; lx = 0.9
+def leg(x, kind, c, lab):
+    if kind == "proc":
+        ax.add_patch(FancyBboxPatch((x, ly - 0.11), 0.42, 0.22, boxstyle="round,pad=0,rounding_size=0.04", fc=COL[c][0], ec=COL[c][1], lw=1))
+    elif kind == "dec":
+        ax.add_patch(Polygon([(x + 0.21, ly + 0.14), (x + 0.42, ly), (x + 0.21, ly - 0.14), (x, ly)], fc=COL["D"][0], ec=COL["D"][1], lw=1))
+    elif kind == "data":
+        ax.add_patch(Polygon([(x + 0.08, ly + 0.11), (x + 0.48, ly + 0.11), (x + 0.4, ly - 0.11), (x, ly - 0.11)], fc=COL[c][0], ec=COL[c][1], lw=1))
+    elif kind in ("solid", "dash"):
+        ax.plot([x, x + 0.45], [ly, ly], color=INK, lw=1.15, ls="-" if kind == "solid" else (0, (4, 2.5)))
+    ax.text(x + 0.56, ly, lab, fontsize=FS - 0.6, va="center")
+for x, k, c, l in [(lx, "proc", "G", "process"), (lx + 1.45, "dec", "D", "decision"), (lx + 2.95, "data", "G", "data / artefact"),
+                   (lx + 4.85, "solid", "G", "forward path"), (lx + 6.5, "dash", "G", "feedback / iteration")]:
+    leg(x, k, c, l)
+for i, (c, l) in enumerate([("A", "Track A"), ("B", "Track B"), ("M", "model selection / matrix"), ("L", "mapping / attributes"), ("E", "generation / validation")]):
+    x = lx + [0, 1.3, 2.6, 4.75, 6.75][i]
+    ax.add_patch(FancyBboxPatch((x, -0.06 - 0.08), 0.3, 0.16, boxstyle="round,pad=0,rounding_size=0.03", fc=COL[c][0], ec=COL[c][1], lw=1))
+    ax.text(x + 0.42, -0.06, l, fontsize=FS - 0.8, va="center", color="#444")
+fig.savefig(OUT); print("saved")

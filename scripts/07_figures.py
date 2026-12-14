@@ -102,37 +102,46 @@ fig.tight_layout()
 fig.savefig(FIG / "fig4_twotrack.png"); plt.close(fig)
 print("fig4_twotrack.png")
 
-# ---- fig_flow: PRISMA-style preparation flow -----------------------------
-A_STEPS = [("WINTELIPS export", "2,638 records"),
-           ("Application date 2020-2024", "1,531  (-1,107)"),
-           ("Invention patents only\n(design rights removed)", "1,330  (-201)"),
-           ("Family deduplication", "893  (-437)"),
-           ("Relevance filter", "824  (-69)")]
-B_STEPS = [("Original collection + verified\nAmeca re-collection", "3,484 comments"),
-           ("Non-empty, >=3 tokens,\nHTML/URL stripped", "3,257  (-227)"),
-           ("English only (langdetect)", "2,801  (-456)"),
-           ("Spam/promotion filter\n(final corpus)", "2,789  (-12)")]
-
-fig, axes = plt.subplots(1, 2, figsize=(7.6, 4.6))
-for ax, steps, col, lab in ((axes[0], A_STEPS, C_TECH, "Track A: patents"),
-                            (axes[1], B_STEPS, C_USER, "Track B: comments")):
-    ax.axis("off")
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1)
-    n = len(steps)
-    for i, (txt, cnt) in enumerate(steps):
-        y = 1 - (i + 0.5) / n
-        box = FancyBboxPatch((0.08, y - 0.075), 0.84, 0.15,
-                             boxstyle="round,pad=0.012",
-                             fc="white", ec=col, lw=1.3)
-        ax.add_patch(box)
-        ax.text(0.5, y + 0.022, txt, ha="center", va="center", fontsize=8.6)
-        ax.text(0.5, y - 0.042, cnt, ha="center", va="center",
-                fontsize=8.6, fontweight="bold", color=col)
-        if i < n - 1:
-            ax.add_patch(FancyArrowPatch((0.5, y - 0.085), (0.5, y - 0.115),
-                                         arrowstyle="-|>", mutation_scale=11,
-                                         color="#555555"))
-    ax.set_title(lab, fontsize=9.5, loc="left")
-fig.tight_layout()
+# ---- fig_flow: data preparation workflow (manuscript Figure 2) ----------
+plt.rcdefaults()
+plt.rcParams.update({"font.family": "Arial", "savefig.dpi": 300, "savefig.bbox": "tight"})
+from matplotlib.patches import FancyBboxPatch
+INK = "#3a3a3a"
+A = ("#e3edf8", "#2563a8"); B = ("#f9e6e7", "#c0394b")
+TRACKS = [
+ ("Track A: invention patents", A, [
+   ("WINTELIPS export", "2,638 records", None),
+   ("Application date 2020-2024", "1,531", "1,107 outside 2020-2024"),
+   ("Invention patents only", "1,330", "201 design rights"),
+   ("Family deduplication", "893", "437 family duplicates"),
+   ("Relevance screening", "824 valid patents", "69 not relevant")]),
+ ("Track B: YouTube comments", B, [
+   ("Top-level comments, 4 official\nvideos (YouTube Data API v3)", "3,484 comments", None),
+   ("Non-empty, ≥ 3 tokens,\nHTML and URLs removed", "3,250", "234 empty or too short"),
+   ("English only\n(seeded language detector)", "2,787", "463 non-English"),
+   ("Spam and self-promotion filter", "2,775 valid comments", "12 spam / promotion")]),
+]
+fig, ax = plt.subplots(figsize=(10.3, 6.4)); ax.set_xlim(0, 10.3); ax.set_ylim(0, 6.4); ax.axis("off")
+BW, BH, TOP, STEP = 2.75, 0.84, 5.6, 1.22
+for k, (title, (fc, ec), steps) in enumerate(TRACKS):
+    x0 = 0.15 + k * 5.15; cx = x0 + BW / 2
+    ax.text(x0, 6.25, title, fontsize=10.5, fontweight="bold", color=ec, va="center")
+    for i, (lab, cnt, excl) in enumerate(steps):
+        cy = TOP - i * STEP
+        last = i == len(steps) - 1
+        ax.add_patch(FancyBboxPatch((x0, cy - BH / 2), BW, BH, boxstyle="round,pad=0,rounding_size=0.07",
+                                    fc=fc if (i == 0 or last) else "white", ec=ec, lw=1.6 if last else 1.2, zorder=3))
+        nl = lab.count("\n")
+        ax.text(cx, cy + 0.14 + 0.02 * nl, lab, ha="center", va="center", fontsize=8.3, zorder=4, linespacing=1.15)
+        ax.text(cx, cy - 0.24 - 0.04 * nl, cnt, ha="center", va="center", fontsize=9.2, fontweight="bold", color=ec, zorder=4)
+        if excl:
+            ya, yb = cy + STEP - BH / 2, cy + BH / 2
+            ax.annotate("", xy=(cx, yb), xytext=(cx, ya),
+                        arrowprops=dict(arrowstyle="-|>,head_length=0.5,head_width=0.25", color=INK, lw=1.2, shrinkA=0, shrinkB=0))
+            ym = (ya + yb) / 2
+            ax.plot([cx, cx + BW / 2 + 0.2], [ym, ym], color="#9a9a9a", lw=0.9, zorder=2)
+            ax.add_patch(FancyBboxPatch((cx + BW / 2 + 0.2, ym - 0.15), 1.95, 0.3, boxstyle="round,pad=0,rounding_size=0.05",
+                                        fc="#f4f4f4", ec="#b5b5b5", lw=0.8, zorder=3))
+            ax.text(cx + BW / 2 + 0.28, ym, "− " + excl, ha="left", va="center", fontsize=7.4, color="#444", zorder=4)
 fig.savefig(FIG / "fig_flow.png"); plt.close(fig)
 print("fig_flow.png")
