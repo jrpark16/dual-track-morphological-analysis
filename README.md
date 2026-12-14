@@ -17,10 +17,11 @@ Every statistic, table, and figure in the manuscript is produced by this code.
 
 | Step | Script | Purpose |
 |---|---|---|
-| 0 | `scripts/00_collect_ameca.py` | Re-collection of the Ameca comment subset from the verified official video (data-integrity fix disclosed in the manuscript, Section 3.1) |
+| 0 | `scripts/00_collect_ameca.py` | Collection of the Ameca comment subset from the verified official video through the YouTube Data API v3 (manuscript Section 3.1) |
 | 1a | `scripts/01_preprocess_patents.py` | Patent screening funnel: study window, design-right removal, family deduplication, relevance filter (2,638 → 824) |
-| 1b | `scripts/02_preprocess_youtube.py` | Comment cleaning funnel: HTML/URL stripping, length filter, language filter, spam filter (3,484 → 2,789) |
+| 1b | `scripts/02_preprocess_youtube.py` | Comment cleaning funnel: HTML/URL stripping, length filter, language filter, spam filter (3,484 → 2,775) |
 | 2 | `scripts/03_topic_modeling.py` | BERTopic per track: all-MiniLM-L6-v2 embeddings, UMAP (seeded), K-means, NPMI-coherence-based selection of K (K*=14 / K*=15) |
+| 2b | `scripts/03b_assign_fixed_model.py` | Track B assignment of the final corpus with the fitted topic solution retained (nearest topic centroid for comments not previously present) |
 | 3 | `scripts/04_sentiment_vader.py` | VADER sentiment on Track B comments |
 | 4 | `scripts/05_dimension_mapping.py` | Explicit topic-to-dimension mapping (Supplementary Table S1) and dimension-level tables |
 | 5 | `scripts/06_video_dominance.py` | Video/brand dominance robustness analysis (manuscript Section 4.6) |
@@ -92,6 +93,7 @@ Place the input files described in `data/README.md`, then run the scripts in ord
 python scripts/01_preprocess_patents.py
 python scripts/02_preprocess_youtube.py
 python scripts/03_topic_modeling.py
+python scripts/03b_assign_fixed_model.py
 python scripts/04_sentiment_vader.py
 python scripts/05_dimension_mapping.py
 python scripts/06_video_dominance.py

@@ -33,10 +33,10 @@ print(f"S0 raw comments (original collection): {len(df)}")
 # Data-integrity fix: the original "Ameca" comments were collected from
 # RIz3klPET3o, which is "Line Rider - Mountain King" (DoodleChaos), not an
 # Ameca video. They are replaced with comments from the genuine official
-# demo IPukuYb9xWw (see 00_collect_ameca.py).
+# demo IPukuYb9xWw, collected through the YouTube Data API (00_collect_ameca.py).
 n_bad = (df["Source_Video"] == "Ameca").sum()
 df = df[df["Source_Video"] != "Ameca"]
-ameca = pd.read_csv(OUT / "ameca_comments_recollected.csv",
+ameca = pd.read_csv(OUT / "ameca_comments_api.csv",
                     dtype={"Video_ID": str, "Comment": str, "Source_Video": str})
 df = pd.concat([df, ameca], ignore_index=True)
 print(f"S0' dropped {n_bad} mis-attributed 'Ameca' comments, "

@@ -14,7 +14,7 @@ engagement counts are released.
 | File | Rows | Contents | Manuscript |
 |---|---|---|---|
 | `trackA_patent_topic_assignments.csv` | 824 | One row per valid patent after the four-stage screening: `jurisdiction`, public `application_no`, `application_date`, WIPS `family_id` (used for family-level deduplication), `applicant`, assigned BERTopic `topic` (K* = 14) and mapped `dimension` | Section 3.1, Fig. 2, Table 3 |
-| `trackB_comment_topic_sentiment_assignments.csv` | 2,789 | One row per cleaned comment: `video_id`, `video`, `comment_sha256` (SHA-256 of the UTF-8 cleaned comment text), assigned `topic` (K* = 15), mapped `dimension`, VADER `vader_compound` and three-class `sentiment`. No comment text, commenter identifier, timestamp or engagement count is included | Sections 3.1, 3.3, Fig. 2, Tables 3-4 |
+| `trackB_comment_topic_sentiment_assignments.csv` | 2,775 | One row per cleaned comment: `video_id`, `video`, `comment_sha256` (SHA-256 of the UTF-8 cleaned comment text), assigned `topic` (K* = 15), mapped `dimension`, VADER `vader_compound` and three-class `sentiment`. No comment text, commenter identifier, timestamp or engagement count is included | Sections 3.1, 3.3, Fig. 2, Tables 3-4 |
 | `trackA_topics_Kstar14.csv`, `trackB_topics_Kstar15.csv` | 14 / 15 | Selected topic solutions: document `count`, `share` (%), ten highest c-TF-IDF `top_words`, mapped `dimension` | Sections 4.1-4.2, Supplementary Table S1 |
 | `alternative_k/*.csv` | - | Topic solutions at the alternative K values inspected during model selection (Track A: K = 6, 11; Track B: K = 6, 8) | Section 3.2 |
 | `topic_to_dimension_mapping.csv` | 29 | The explicit topic-to-dimension mapping with the defining c-TF-IDF terms and document counts (identical to `scripts/05_dimension_mapping.py`) | Supplementary Table S1 |
@@ -36,7 +36,7 @@ transcripts in `../llm_runs/`.
 `trackB_comment_topic_sentiment_assignments.csv` joins `output/youtube_sentiment.csv`
 (`04_sentiment_vader.py`) with `output/trackB_doc_topics.csv` and replaces the comment
 text by its SHA-256 fingerprint. Dimensions are added with the mapping in
-`05_dimension_mapping.py`. Re-running the pipeline on a re-collected corpus will not
+`05_dimension_mapping.py`; Track B topics of the final corpus come from `03b_assign_fixed_model.py`. Re-running the pipeline on a re-collected corpus will not
 reproduce the comment fingerprints exactly, because comments can be edited or deleted
 on the platform after collection; the fingerprints allow an independent collection to
 be matched to the released assignments where the texts coincide.

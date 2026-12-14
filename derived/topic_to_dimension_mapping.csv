@@ -13,18 +13,18 @@ A,10,"gait, reinforcement, learning, training",26,Control
 A,11,"point cloud, obstacle, image, map, camera",42,Perception
 A,9,"expression, head, module, facial",75,Structure
 A,5,"head, shell, charging, heat dissipation",39,Structure
-B,12,"buy, want, need, clothes, house, cost, clean",220,Task needs
-B,2,"rack, plate, trash, drying, basket, cup",154,Task needs
+B,12,"buy, want, need, clothes, house, cost, clean",223,Task needs
+B,2,"rack, plate, trash, drying, basket, cup",152,Task needs
 B,11,"voice, speech, sounds, human",179,Interaction
-B,10,"facial, movements, uncanny, expressions, valley",349,Acceptance
+B,10,"facial, movements, uncanny, expressions, valley",341,Acceptance
 B,14,"terrifying, scary, creepy, scared",211,Acceptance
-B,4,"terminator, skynet, android",120,Acceptance
-B,3,"cgi, real, believe, animation",98,Acceptance
-B,13,"agi, years, future, advanced, imagine",274,Projection
-B,1,"robot, movie, ai, human, hope",305,Projection
+B,4,"terminator, skynet, android",121,Acceptance
+B,3,"cgi, real, believe, animation",96,Acceptance
+B,13,"agi, years, future, advanced, imagine",272,Projection
+B,1,"robot, movie, ai, human, hope",301,Projection
 B,6,"parkour, backflip, walk, jump",241,Projection
-B,7,"future, technology, progress, amazing",229,Projection
-B,8,"ameca, atlas, boston dynamics, sophia",166,Projection
+B,7,"future, technology, progress, amazing",233,Projection
+B,8,"ameca, atlas, boston dynamics, sophia",165,Projection
 B,5,"optimus, tesla, transformers, elon",149,Projection
-B,0,"detroit, connor, human (pop culture)",67,Projection
+B,0,"detroit, connor, human (pop culture)",64,Projection
 B,9,mitchells vs machines (pop culture),27,Projection
